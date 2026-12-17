@@ -115,12 +115,13 @@ const clear=e=>{while(e.firstChild)e.removeChild(e.firstChild);};
 const $=s=>document.querySelector(s), svg=$('#plot'), NS='http://www.w3.org/2000/svg';
 const palette=['#08776c','#4954ae','#af4b1b','#aa316a','#366776','#76439a','#292e33'];
 const types={eq:'Equation / function / inequality',points:'Points / scatter',polygon:'Polygon',vector:'Vector',param:'Parametric curve',slope:'Slope field'};
+const defaultAxisColor='#525252';
 const boldStyle={grid:true,axes:true,numbers:false,axisNames:false,border:true,paper:'#ffffff',gridColor:'#929292',axisColor:'#111111',plotColor:'#111111',gridWeight:'1',axisWeight:'2.4',arrowStyle:'both'};
 const screenStyle={...boldStyle,numbers:true,axisNames:true,gridColor:'#d1dee4',axisColor:'#213b4a',plotColor:'#08776c',gridWeight:'0.7',axisWeight:'1.7',arrowStyle:'positive'};
 const captionKeys=['title','caption','leftCaption','rightCaption'];
 const captionDefaults=Object.fromEntries(captionKeys.flatMap(key=>['','X','Y','Size'].map(suffix=>[key+suffix,''])));
 const captionPad=25;
-const defaults={xmin:'-10',xmax:'10',ymin:'-10',ymax:'10',xstep:'1',ystep:'1',xlabel:'x',ylabel:'y',xtick:'decimal',ytick:'decimal',xLabelEvery:'2',yLabelEvery:'2',axisLabelSize:'14',tickLabelSize:'13',w:'400',h:'400',margin:'31',resolution:'1',equalScale:false,...boldStyle,border:false,numbers:true,axisNames:true,...captionDefaults,legend:false};
+const defaults={xmin:'-10',xmax:'10',ymin:'-10',ymax:'10',xstep:'1',ystep:'1',xlabel:'x',ylabel:'y',xtick:'decimal',ytick:'decimal',xLabelEvery:'2',yLabelEvery:'2',axisLabelSize:'14',tickLabelSize:'13',w:'400',h:'400',margin:'31',resolution:'1',equalScale:false,...boldStyle,axisColor:defaultAxisColor,border:false,numbers:true,axisNames:true,...captionDefaults,legend:false};
 const viewKeys=['xmin','xmax','ymin','ymax','xstep','ystep'];
 const prefKeys=[...viewKeys,'xlabel','ylabel','xtick','ytick','w','h','margin','resolution','equalScale','xLabelEvery','yLabelEvery','axisLabelSize','tickLabelSize',...Object.keys(boldStyle)];
 const storeKey='offline-cartesian-default-grid-v1';
@@ -386,7 +387,7 @@ function grid(v){
  const base=addEl(svg,'g',{'data-layer':'grid'});
  const xt=ticks(cfg.xstep,cfg.xtick,a,b,r-l),yt=ticks(cfg.ystep,cfg.ytick,c,d,bot-t);
  const ax=clamp(X(0),l,r),ay=clamp(Y(0),t,bot),xReal=a<=0&&b>=0,yReal=c<=0&&d>=0;
- const fol=color(cfg.axisColor,'#111111'), gridStroke=color(cfg.gridColor,'#929292'), gw=gridWeight(cfg.gridWeight), aw=length(cfg.axisWeight,2.4,.75,4);
+ const fol=color(cfg.axisColor,defaultAxisColor), gridStroke=color(cfg.gridColor,'#929292'), gw=gridWeight(cfg.gridWeight), aw=length(cfg.axisWeight,2.4,.75,4);
  const text=(x,y,s,attrs={})=>addEl(base,'text',{x,y,fill:fol,'font-weight':'600',...attrs},s);
  const line=(x1,y1,x2,y2,stroke='#263e4c',sw=1)=>addEl(base,'line',{x1,x2,y1,y2,stroke,'stroke-width':sw});
  const tx=length(cfg.tickLabelSize,11,8,36), ns=length(cfg.axisLabelSize,14,8,48);
@@ -770,7 +771,7 @@ function renderCaptions(v){
   const words=cfg[key]?.trim();if(!words)continue;
   const [x0,y0,angle]=anchors[key],size=length(cfg[key+'Size'],16,8,80);
   const group=addEl(layer,'g',{'data-caption':key,class:'graph-caption'});
-  const text=addEl(group,'text',{'text-anchor':'middle','dominant-baseline':'central','font-size':size,fill:color(cfg.axisColor,'#111111')},words);
+  const text=addEl(group,'text',{'text-anchor':'middle','dominant-baseline':'central','font-size':size,fill:color(cfg.axisColor,defaultAxisColor)},words);
   const w0=words.length*size*.52;
   const b=typeof text.getBBox==='function'?text.getBBox():{x:-w0/2,y:-size/2,width:w0,height:size};
   const [x,y]=captionCenter(v,length(cfg[key+'X'],x0/v.w,0,1)*v.w,length(cfg[key+'Y'],y0/v.h,0,1)*v.h,b.width,b.height,angle);
@@ -1242,7 +1243,7 @@ const sharedModeGrid=[
  {key:'numbers',label:'Tick labels',type:'check',value:true}
 ];
 const sharedModeColors=[
- {key:'paper',label:'Paper',type:'color',value:'#ffffff'},{key:'axisColor',label:'Axes color',type:'color',value:'#111111'},
+ {key:'paper',label:'Paper',type:'color',value:'#ffffff'},{key:'axisColor',label:'Axes color',type:'color',value:defaultAxisColor},
  {key:'gridColor',label:'Grid line color',type:'color',value:'#929292'},
  {key:'gridWeight',label:'Grid weight',type:'range',min:.5,max:2,step:.1,value:'1',full:true}
 ];
@@ -1527,7 +1528,7 @@ function renderAlt(){
    }
   };
   m.render(api,s);
-  const ink=color(s.axisColor,'#111111');
+  const ink=color(s.axisColor,defaultAxisColor);
   if(s.title.trim())api.text(altSVG,w/2,18,s.title.trim().slice(0,120),{fill:ink,'text-anchor':'middle','font-size':16});
   if(s.footer.trim())api.text(altSVG,w/2,h-8,s.footer.trim().slice(0,120),{fill:ink,'text-anchor':'middle','font-size':14});
   if(s.legend){
