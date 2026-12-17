@@ -1,6 +1,6 @@
 # Graphing Studio
 
-**[Open Graphing Studio](https://mathdeptgn.github.io/Graph/)** · No student login required.
+**[Open Graphing Studio](https://mathdeptgn.github.io/Graph/)** · No login required.
 
 A browser-based grapher for classwork and worksheets. Use the **Graph type** menu to switch between Cartesian, Polar, Complex plane, Logarithmic, Number line, and Statistics.
 
